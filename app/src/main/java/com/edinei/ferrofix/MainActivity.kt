@@ -1,0 +1,105 @@
+package com.edinei.ferrofix
+
+import android.app.Activity
+import android.graphics.Color
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+
+class MainActivity : Activity() {
+
+    private val nomesElementos = listOf(
+        "Carbono (C)", "Silício (Si)", "Manganês (Mn)", "Fósforo (P)",
+        "Enxofre (S)", "Cromo (Cr)", "Níquel (Ni)", "Molibdênio (Mo)"
+    )
+    private val camposAtual = mutableListOf<EditText>()
+    private val camposDesejado = mutableListOf<EditText>()
+    private val camposPureza = mutableListOf<EditText>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val fundo = Color.parseColor("#14161A")
+        val texto = Color.parseColor("#F2F3F5")
+        val destaque = Color.parseColor("#FF7A1A")
+
+        val raiz = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 48, 48, 48)
+            setBackgroundColor(fundo)
+        }
+
+        fun titulo(s: String, tamanho: Float, cor: Int = texto) = TextView(this).apply {
+            text = s; textSize = tamanho; setTextColor(cor)
+        }
+        fun campo(dica: String) = EditText(this).apply {
+            hint = dica
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setTextColor(texto); setHintTextColor(Color.GRAY)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
+        raiz.addView(titulo("Calculadora de correção de liga", 16f))
+        raiz.addView(titulo("\nPeso da carga (kg)", 16f))
+        val campoPeso = campo("Ex.: 1000")
+        raiz.addView(campoPeso)
+
+        raiz.addView(titulo("\nModo de correção", 16f))
+        val grupoModo = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val radioAumentar = RadioButton(this).apply { text = "Aumentar teor"; setTextColor(texto); isChecked = true }
+        val radioDiluir = RadioButton(this).apply { text = "Diluir com aço"; setTextColor(texto) }
+        grupoModo.addView(radioAumentar); grupoModo.addView(radioDiluir)
+        raiz.addView(grupoModo)
+
+        for (nome in nomesElementos) {
+            raiz.addView(titulo("\n$nome", 17f, destaque))
+            val linha = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val atual = campo("Atual %"); val desejado = campo("Desejado %"); val pureza = campo("Pureza %")
+            linha.addView(atual); linha.addView(desejado); linha.addView(pureza)
+            raiz.addView(linha)
+            camposAtual += atual; camposDesejado += desejado; camposPureza += pureza
+        }
+
+        val resultado = titulo("", 16f).apply { setPadding(0, 32, 0, 0) }
+        val botao = Button(this).apply {
+            text = "CALCULAR"
+            setOnClickListener {
+                val peso = lerNumero(campoPeso.text.toString())
+                val modo = if (radioDiluir.isChecked) Modo.DILUIR else Modo.AUMENTAR
+                val elementos = nomesElementos.indices.map { i ->
+                    Elemento(
+                        nomesElementos[i],
+                        lerNumero(camposAtual[i].text.toString()),
+                        lerNumero(camposDesejado[i].text.toString()),
+                        lerNumero(camposPureza[i].text.toString())
+                    )
+                }
+                val erro = validarEntradas(peso, elementos, modo)
+                if (erro != null) {
+                    Toast.makeText(this@MainActivity, erro, Toast.LENGTH_LONG).show()
+                    resultado.text = erro
+                } else {
+                    val correcoes = calcular(peso!!, elementos, modo)
+                    resultado.text = if (correcoes.isEmpty())
+                        "Nenhuma correção aplicável encontrada. Verifique os dados informados."
+                    else "Resultado:\n" + correcoes.joinToString("\n\n") { "• " + it.descricao(modo) }
+                }
+            }
+        }
+        raiz.addView(titulo("", 10f))
+        raiz.addView(botao)
+        raiz.addView(resultado)
+        raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
+
+        setContentView(ScrollView(this).apply { addView(raiz); setBackgroundColor(fundo) })
+    }
+}
