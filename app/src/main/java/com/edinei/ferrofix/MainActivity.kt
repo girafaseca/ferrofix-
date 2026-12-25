@@ -54,6 +54,7 @@ class MainActivity : Activity() {
 
         raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
         raiz.addView(titulo("Calculadora de correção de liga", 16f))
+        raiz.addView(titulo("Feito por Edinei • Versão 1.3", 14f, destaque))
         raiz.addView(titulo("\nPeso da carga (kg)", 16f))
         val campoPeso = campo("Ex.: 1000").apply {
             // Campo sozinho na vertical: largura total (o peso 1f só vale nas linhas horizontais)
@@ -126,6 +127,7 @@ class MainActivity : Activity() {
         raiz.addView(resultado)
         raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
 
+        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.3", 14f, destaque).apply { gravity = Gravity.CENTER })
         setContentView(ScrollView(this).apply { addView(raiz); setBackgroundColor(fundo) })
     }
 }
