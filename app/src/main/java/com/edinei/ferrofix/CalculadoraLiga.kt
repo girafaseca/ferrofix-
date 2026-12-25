@@ -158,7 +158,8 @@ fun calcularCompleto(peso: Double, elementos: List<Elemento>): CorrecaoCompleta 
             val desejado = el.desejado!! / 100.0
             val rendimento = (el.pureza ?: continue) / 100.0
             val falta = desejado * massa - quantidade[el.nome]!!
-            if (falta > 1e-7 && rendimento > desejado) {
+            // Tolerância de meio ponto (0,005%): abaixo disso não vale adicionar
+            if (falta > massa * 0.00005 && rendimento > desejado) {
                 val aditivo = falta / (rendimento - desejado)
                 quantidade[el.nome] = quantidade[el.nome]!! + aditivo * rendimento
                 aditivos[el.nome] = aditivos[el.nome]!! + aditivo
