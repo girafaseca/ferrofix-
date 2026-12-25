@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -33,6 +34,10 @@ class MainActivity : Activity() {
 
         val raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
             setPadding(48, 48, 48, 48)
             setBackgroundColor(fundo)
         }
@@ -57,13 +62,18 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
             textSize = 20f
+            minHeight = 140
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setBackgroundColor(Color.parseColor("#23262D"))
+            setPadding(24, 24, 24, 24)
         }
         raiz.addView(campoPeso)
 
         raiz.addView(titulo("\nModo de correção", 16f))
         val grupoModo = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
-        val radioAumentar = RadioButton(this).apply { text = "Aumentar teor"; setTextColor(texto); isChecked = true }
-        val radioDiluir = RadioButton(this).apply { text = "Diluir com aço"; setTextColor(texto) }
+        val radioAumentar = RadioButton(this).apply { id = View.generateViewId(); text = "Aumentar teor"; setTextColor(texto); isChecked = true }
+        val radioDiluir = RadioButton(this).apply { id = View.generateViewId(); text = "Diluir com aço"; setTextColor(texto) }
         grupoModo.addView(radioAumentar); grupoModo.addView(radioDiluir)
         raiz.addView(grupoModo)
 
