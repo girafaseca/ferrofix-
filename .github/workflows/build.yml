@@ -1,19 +1,39 @@
-package com.exemplo.ferrofix;
+name: Gerar APK do FerroFix
 
-import android.os.Bundle;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import androidx.appcompat.app.AppCompatActivity;
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
-public class MainActivity extends AppCompatActivity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        WebView webView = findViewById(R.id.webView);
-        WebSettings webSettings = webView.getSettings();
-        webSettings.setJavaScriptEnabled(true);
-        webView.loadUrl("file:///android_asset/index.html");
-    }
-}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar o Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Rodar os testes
+        run: gradle testDebugUnitTest --no-daemon
+
+      - name: Gerar o APK (debug, instalável no celular)
+        run: gradle assembleDebug --no-daemon
+
+      - name: Guardar o APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferrofix-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
