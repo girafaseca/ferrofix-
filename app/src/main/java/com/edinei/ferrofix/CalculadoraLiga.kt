@@ -109,3 +109,66 @@ fun calcular(peso: Double, elementos: List<Elemento>, modo: Modo): List<Correcao
     }
     return correcoes
 }
+
+data class CorrecaoCompleta(
+    val massaAco: Double,
+    val aditivos: Map<String, Double>,
+    val novoPeso: Double,
+    val teoresFinais: Map<String, Double>
+) {
+    fun descricao(): String {
+        val sb = StringBuilder()
+        if (massaAco > 0) sb.appendLine("• Aço para diluir: ${"%.1f".format(massaAco)} kg")
+        aditivos.forEach { (nome, kg) ->
+            sb.appendLine("• Aditivo de $nome: ${"%.2f".format(kg)} kg")
+        }
+        sb.appendLine("• Peso final da carga: ${"%.1f".format(novoPeso)} kg")
+        sb.appendLine("\nTeores finais previstos:")
+        teoresFinais.forEach { (nome, teor) ->
+            sb.appendLine("• $nome: ${"%.3f".format(teor)}%")
+        }
+        return sb.toString().trim()
+    }
+}
+
+/**
+ * Correção completa (mista): dilui com o MAIOR aço entre os elementos que
+ * precisam descer (o mesmo aço dilui todos ao mesmo tempo) e depois repõe,
+ * com aditivo, os elementos que ficaram abaixo do desejado — inclusive os
+ * que desceram demais por causa da diluição dos outros.
+ * A "pureza" de cada elemento é o rendimento do aditivo (ex.: carbono 80%).
+ */
+fun calcularCompleto(peso: Double, elementos: List<Elemento>): CorrecaoCompleta {
+    val validos = elementos.filter { it.atual != null && it.desejado != null }
+    var massa = peso
+    val quantidade = validos.associate { it.nome to peso * it.atual!! / 100.0 }.toMutableMap()
+    val aditivos = validos.associate { it.nome to 0.0 }.toMutableMap()
+
+    var massaAco = 0.0
+    for (el in validos) {
+        if (el.atual!! > el.desejado!! && el.desejado > 0) {
+            massaAco = maxOf(massaAco, peso * el.atual / el.desejado - peso)
+        }
+    }
+    massa += massaAco
+
+    repeat(100) {
+        var adicionou = false
+        for (el in validos) {
+            val desejado = el.desejado!! / 100.0
+            val rendimento = (el.pureza ?: continue) / 100.0
+            val falta = desejado * massa - quantidade[el.nome]!!
+            if (falta > 1e-7 && rendimento > desejado) {
+                val aditivo = falta / (rendimento - desejado)
+                quantidade[el.nome] = quantidade[el.nome]!! + aditivo * rendimento
+                aditivos[el.nome] = aditivos[el.nome]!! + aditivo
+                massa += aditivo
+                adicionou = true
+            }
+        }
+        if (!adicionou) return@repeat
+    }
+
+    val finais = validos.associate { it.nome to quantidade[it.nome]!! / massa * 100.0 }
+    return CorrecaoCompleta(massaAco, aditivos.filterValues { it > 0.005 }, massa, finais)
+}

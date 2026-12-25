@@ -71,16 +71,17 @@ class MainActivity : Activity() {
         raiz.addView(campoPeso)
 
         raiz.addView(titulo("\nModo de correção", 16f))
-        val grupoModo = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val grupoModo = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val radioAumentar = RadioButton(this).apply { id = View.generateViewId(); text = "Aumentar teor"; setTextColor(texto); isChecked = true }
         val radioDiluir = RadioButton(this).apply { id = View.generateViewId(); text = "Diluir com aço"; setTextColor(texto) }
-        grupoModo.addView(radioAumentar); grupoModo.addView(radioDiluir)
+        val radioCompleta = RadioButton(this).apply { id = View.generateViewId(); text = "Correção completa (sobe e desce juntos)"; setTextColor(texto) }
+        grupoModo.addView(radioAumentar); grupoModo.addView(radioDiluir); grupoModo.addView(radioCompleta)
         raiz.addView(grupoModo)
 
         for (nome in nomesElementos) {
             raiz.addView(titulo("\n$nome", 17f, destaque))
             val linha = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            val atual = campo("Atual %"); val desejado = campo("Desejado %"); val pureza = campo("Pureza %")
+            val atual = campo("Atual %"); val desejado = campo("Desejado %"); val pureza = campo("Pureza/rend. %")
             linha.addView(atual); linha.addView(desejado); linha.addView(pureza)
             raiz.addView(linha)
             camposAtual += atual; camposDesejado += desejado; camposPureza += pureza
@@ -100,10 +101,18 @@ class MainActivity : Activity() {
                         lerNumero(camposPureza[i].text.toString())
                     )
                 }
-                val erro = validarEntradas(peso, elementos, modo)
+                val erro = if (radioCompleta.isChecked)
+                    validarEntradas(peso, elementos, Modo.AUMENTAR)
+                        ?: elementos.firstOrNull {
+                            it.atual != null && it.desejado != null &&
+                            (it.pureza == null || it.pureza <= it.desejado)
+                        }?.let { "⚠️ Informe a pureza/rendimento do aditivo de ${it.nome} (maior que o teor desejado)." }
+                    else validarEntradas(peso, elementos, modo)
                 if (erro != null) {
                     Toast.makeText(this@MainActivity, erro, Toast.LENGTH_LONG).show()
                     resultado.text = erro
+                } else if (radioCompleta.isChecked) {
+                    resultado.text = "Resultado:\n" + calcularCompleto(peso!!, elementos).descricao()
                 } else {
                     val correcoes = calcular(peso!!, elementos, modo)
                     resultado.text = if (correcoes.isEmpty())
