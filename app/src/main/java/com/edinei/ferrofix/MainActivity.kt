@@ -50,7 +50,14 @@ class MainActivity : Activity() {
         raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
         raiz.addView(titulo("Calculadora de correção de liga", 16f))
         raiz.addView(titulo("\nPeso da carga (kg)", 16f))
-        val campoPeso = campo("Ex.: 1000")
+        val campoPeso = campo("Ex.: 1000").apply {
+            // Campo sozinho na vertical: largura total (o peso 1f só vale nas linhas horizontais)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            textSize = 20f
+        }
         raiz.addView(campoPeso)
 
         raiz.addView(titulo("\nModo de correção", 16f))
