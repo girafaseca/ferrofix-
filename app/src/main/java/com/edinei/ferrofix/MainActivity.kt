@@ -126,8 +126,27 @@ class MainActivity : Activity() {
                 }
             }
         }
+        val botaoCuEq = Button(this).apply {
+            text = "🧲 CALCULAR SÓ O CuEq"
+            setOnClickListener {
+                val elementos = nomesElementos.indices.map { i ->
+                    Elemento(
+                        nomesElementos[i],
+                        lerNumero(camposAtual[i].text.toString()),
+                        lerNumero(camposDesejado[i].text.toString()),
+                        lerNumero(camposPureza[i].text.toString())
+                    )
+                }
+                val texto = textoCuEq(elementos)
+                resultado.text = if (texto.isEmpty())
+                    "⚠️ Preencha o campo Atual % do Cobre (Cu), do Estanho (Sn) ou do Manganês (Mn) — eles ficam no fim da lista, role a tela pra baixo."
+                else "Resultado:" + texto
+            }
+        }
         raiz.addView(titulo("", 10f))
         raiz.addView(botao)
+        raiz.addView(titulo("", 6f))
+        raiz.addView(botaoCuEq)
         raiz.addView(resultado)
         raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
 
