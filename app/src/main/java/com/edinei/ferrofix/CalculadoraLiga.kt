@@ -173,3 +173,11 @@ fun calcularCompleto(peso: Double, elementos: List<Elemento>): CorrecaoCompleta 
     val finais = validos.associate { it.nome to quantidade[it.nome]!! / massa * 100.0 }
     return CorrecaoCompleta(massaAco, aditivos.filterValues { it > 0.005 }, massa, finais)
 }
+
+
+/**
+ * Cobre equivalente (CuEq): junta o efeito dos elementos perlitizantes
+ * num número só. Fórmula clássica: CuEq = %Cu + 10 × %Sn + 0,5 × %Mn.
+ */
+fun cobreEquivalente(cu: Double?, sn: Double?, mn: Double?): Double =
+    (cu ?: 0.0) + 10.0 * (sn ?: 0.0) + 0.5 * (mn ?: 0.0)

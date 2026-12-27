@@ -19,7 +19,8 @@ class MainActivity : Activity() {
 
     private val nomesElementos = listOf(
         "Carbono (C)", "Silício (Si)", "Manganês (Mn)", "Fósforo (P)",
-        "Enxofre (S)", "Cromo (Cr)", "Níquel (Ni)", "Molibdênio (Mo)"
+        "Enxofre (S)", "Cromo (Cr)", "Níquel (Ni)", "Molibdênio (Mo)",
+        "Cobre (Cu)", "Estanho (Sn)"
     )
     private val camposAtual = mutableListOf<EditText>()
     private val camposDesejado = mutableListOf<EditText>()
@@ -54,7 +55,7 @@ class MainActivity : Activity() {
 
         raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
         raiz.addView(titulo("Calculadora de correção de liga", 16f))
-        raiz.addView(titulo("Feito por Edinei • Versão 1.3", 14f, destaque))
+        raiz.addView(titulo("Feito por Edinei • Versão 1.4", 14f, destaque))
         raiz.addView(titulo("\nPeso da carga (kg)", 16f))
         val campoPeso = campo("Ex.: 1000").apply {
             // Campo sozinho na vertical: largura total (o peso 1f só vale nas linhas horizontais)
@@ -112,13 +113,16 @@ class MainActivity : Activity() {
                 if (erro != null) {
                     Toast.makeText(this@MainActivity, erro, Toast.LENGTH_LONG).show()
                     resultado.text = erro
-                } else if (radioCompleta.isChecked) {
-                    resultado.text = "Resultado:\n" + calcularCompleto(peso!!, elementos).descricao()
                 } else {
-                    val correcoes = calcular(peso!!, elementos, modo)
-                    resultado.text = if (correcoes.isEmpty())
-                        "Nenhuma correção aplicável encontrada. Verifique os dados informados."
-                    else "Resultado:\n" + correcoes.joinToString("\n\n") { "• " + it.descricao(modo) }
+                    val base = if (radioCompleta.isChecked) {
+                        "Resultado:\n" + calcularCompleto(peso!!, elementos).descricao()
+                    } else {
+                        val correcoes = calcular(peso!!, elementos, modo)
+                        if (correcoes.isEmpty())
+                            "Nenhuma correção aplicável encontrada. Verifique os dados informados."
+                        else "Resultado:\n" + correcoes.joinToString("\n\n") { "• " + it.descricao(modo) }
+                    }
+                    resultado.text = base + textoCuEq(elementos)
                 }
             }
         }
@@ -127,7 +131,22 @@ class MainActivity : Activity() {
         raiz.addView(resultado)
         raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
 
-        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.3", 14f, destaque).apply { gravity = Gravity.CENTER })
+        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.4", 14f, destaque).apply { gravity = Gravity.CENTER })
         setContentView(ScrollView(this).apply { addView(raiz); setBackgroundColor(fundo) })
+    }
+
+    /** CuEq atual e desejado, a partir de Cu, Sn e Mn informados. */
+    private fun textoCuEq(elementos: List<Elemento>): String {
+        fun atual(nome: String) = elementos.firstOrNull { it.nome.startsWith(nome) }?.atual
+        fun desejado(nome: String) = elementos.firstOrNull { it.nome.startsWith(nome) }
+            ?.let { it.desejado ?: it.atual }
+        val temAlgum = listOf("Cobre", "Estanho", "Manganês").any { atual(it) != null }
+        if (!temAlgum) return ""
+        val cuEqAtual = cobreEquivalente(atual("Cobre"), atual("Estanho"), atual("Manganês"))
+        val cuEqDesejado = cobreEquivalente(desejado("Cobre"), desejado("Estanho"), desejado("Manganês"))
+        return "\n\n🧲 Cobre equivalente (CuEq = Cu + 10×Sn + 0,5×Mn)" +
+            "\n• Atual: ${"%.3f".format(cuEqAtual)}%" +
+            "\n• Desejado: ${"%.3f".format(cuEqDesejado)}%" +
+            "\n(CuEq maior = mais perlita, peça mais resistente e dura)"
     }
 }
