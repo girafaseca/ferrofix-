@@ -3,7 +3,9 @@ package com.edinei.ferrofix
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -55,7 +57,7 @@ class MainActivity : Activity() {
 
         raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
         raiz.addView(titulo("Calculadora de correção de liga", 16f))
-        raiz.addView(titulo("Feito por Edinei • Versão 1.4", 14f, destaque))
+        raiz.addView(titulo("Feito por Edinei • Versão 1.5", 14f, destaque))
         raiz.addView(titulo("\nPeso da carga (kg)", 16f))
         val campoPeso = campo("Ex.: 1000").apply {
             // Campo sozinho na vertical: largura total (o peso 1f só vale nas linhas horizontais)
@@ -90,6 +92,35 @@ class MainActivity : Activity() {
         }
 
         val resultado = titulo("", 16f).apply { setPadding(0, 32, 0, 0) }
+
+        // Campo fixo do cobre equivalente: atualiza sozinho ao digitar.
+        raiz.addView(titulo("\n🧲 Cobre equivalente (elementos perlitizantes)", 17f, destaque))
+        val campoCuEq = titulo("", 18f).apply {
+            setBackgroundColor(Color.parseColor("#23262D"))
+            setPadding(24, 24, 24, 24)
+        }
+        raiz.addView(campoCuEq)
+        fun atualizarCuEq() {
+            val elementos = nomesElementos.indices.map { i ->
+                Elemento(
+                    nomesElementos[i],
+                    lerNumero(camposAtual[i].text.toString()),
+                    lerNumero(camposDesejado[i].text.toString()),
+                    lerNumero(camposPureza[i].text.toString())
+                )
+            }
+            val texto = textoCuEq(elementos)
+            campoCuEq.text = if (texto.isEmpty())
+                "CuEq = Cu + 10×Sn + 0,5×Mn + 0,2×Cr\nPreencha o Atual % de Cu, Sn, Mn ou Cr e o resultado aparece aqui."
+            else texto.trim()
+        }
+        val vigia = object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) = atualizarCuEq()
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+        }
+        (camposAtual + camposDesejado).forEach { it.addTextChangedListener(vigia) }
+        atualizarCuEq()
         val botao = Button(this).apply {
             text = "CALCULAR"
             setOnClickListener {
@@ -139,7 +170,7 @@ class MainActivity : Activity() {
                 }
                 val texto = textoCuEq(elementos)
                 resultado.text = if (texto.isEmpty())
-                    "⚠️ Preencha o campo Atual % do Cobre (Cu), do Estanho (Sn) ou do Manganês (Mn) — eles ficam no fim da lista, role a tela pra baixo."
+                    "⚠️ Preencha o campo Atual % do Cobre (Cu), do Estanho (Sn), do Manganês (Mn) ou do Cromo (Cr) — eles ficam no fim da lista, role a tela pra baixo."
                 else "Resultado:" + texto
             }
         }
@@ -150,7 +181,7 @@ class MainActivity : Activity() {
         raiz.addView(resultado)
         raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
 
-        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.4", 14f, destaque).apply { gravity = Gravity.CENTER })
+        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.5", 14f, destaque).apply { gravity = Gravity.CENTER })
         setContentView(ScrollView(this).apply { addView(raiz); setBackgroundColor(fundo) })
     }
 
@@ -159,11 +190,11 @@ class MainActivity : Activity() {
         fun atual(nome: String) = elementos.firstOrNull { it.nome.startsWith(nome) }?.atual
         fun desejado(nome: String) = elementos.firstOrNull { it.nome.startsWith(nome) }
             ?.let { it.desejado ?: it.atual }
-        val temAlgum = listOf("Cobre", "Estanho", "Manganês").any { atual(it) != null }
+        val temAlgum = listOf("Cobre", "Estanho", "Manganês", "Cromo").any { atual(it) != null }
         if (!temAlgum) return ""
-        val cuEqAtual = cobreEquivalente(atual("Cobre"), atual("Estanho"), atual("Manganês"))
-        val cuEqDesejado = cobreEquivalente(desejado("Cobre"), desejado("Estanho"), desejado("Manganês"))
-        return "\n\n🧲 Cobre equivalente (CuEq = Cu + 10×Sn + 0,5×Mn)" +
+        val cuEqAtual = cobreEquivalente(atual("Cobre"), atual("Estanho"), atual("Manganês"), atual("Cromo"))
+        val cuEqDesejado = cobreEquivalente(desejado("Cobre"), desejado("Estanho"), desejado("Manganês"), desejado("Cromo"))
+        return "\n\n🧲 Cobre equivalente (CuEq = Cu + 10×Sn + 0,5×Mn + 0,2×Cr)" +
             "\n• Atual: ${"%.3f".format(cuEqAtual)}%" +
             "\n• Desejado: ${"%.3f".format(cuEqDesejado)}%" +
             "\n(CuEq maior = mais perlita, peça mais resistente e dura)"

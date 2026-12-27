@@ -177,7 +177,8 @@ fun calcularCompleto(peso: Double, elementos: List<Elemento>): CorrecaoCompleta 
 
 /**
  * Cobre equivalente (CuEq): junta o efeito dos elementos perlitizantes
- * num número só. Fórmula clássica: CuEq = %Cu + 10 × %Sn + 0,5 × %Mn.
+ * num número só, incluindo o cromo:
+ * CuEq = %Cu + 10 × %Sn + 0,5 × %Mn + 0,2 × %Cr.
  */
-fun cobreEquivalente(cu: Double?, sn: Double?, mn: Double?): Double =
-    (cu ?: 0.0) + 10.0 * (sn ?: 0.0) + 0.5 * (mn ?: 0.0)
+fun cobreEquivalente(cu: Double?, sn: Double?, mn: Double?, cr: Double? = null): Double =
+    (cu ?: 0.0) + 10.0 * (sn ?: 0.0) + 0.5 * (mn ?: 0.0) + 0.2 * (cr ?: 0.0)
