@@ -57,7 +57,7 @@ class MainActivity : Activity() {
 
         raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
         raiz.addView(titulo("Calculadora de correção de liga", 16f))
-        raiz.addView(titulo("Feito por Edinei • Versão 1.5", 14f, destaque))
+        raiz.addView(titulo("Feito por Edinei • Versão 1.6", 14f, destaque))
         raiz.addView(titulo("\nPeso da carga (kg)", 16f))
         val campoPeso = campo("Ex.: 1000").apply {
             // Campo sozinho na vertical: largura total (o peso 1f só vale nas linhas horizontais)
@@ -121,6 +121,72 @@ class MainActivity : Activity() {
         }
         (camposAtual + camposDesejado).forEach { it.addTextChangedListener(vigia) }
         atualizarCuEq()
+
+        // Subir o CuEq até um alvo: quanto de cada perlitizante adicionar.
+        raiz.addView(titulo("\n🎯 Chegar num CuEq alvo", 17f, destaque))
+        val campoCuEqAlvo = campo("CuEq desejado % (ex.: 0,99)").apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            textSize = 18f
+            setBackgroundColor(Color.parseColor("#23262D"))
+            setPadding(24, 24, 24, 24)
+        }
+        raiz.addView(campoCuEqAlvo)
+        val resultadoCuEqAlvo = titulo("", 16f).apply { setPadding(0, 16, 0, 0) }
+        val botaoCuEqAlvo = Button(this).apply {
+            text = "🎯 CALCULAR PERLITIZANTES PRO CuEq ALVO"
+            setOnClickListener {
+                val peso = lerNumero(campoPeso.text.toString())
+                val alvo = lerNumero(campoCuEqAlvo.text.toString())
+                val elementos = nomesElementos.indices.map { i ->
+                    Elemento(
+                        nomesElementos[i],
+                        lerNumero(camposAtual[i].text.toString()),
+                        lerNumero(camposDesejado[i].text.toString()),
+                        lerNumero(camposPureza[i].text.toString())
+                    )
+                }
+                fun atual(nome: String) = elementos.firstOrNull { it.nome.startsWith(nome) }?.atual
+                fun pureza(nome: String, padrao: Double) =
+                    elementos.firstOrNull { it.nome.startsWith(nome) }?.pureza ?: padrao
+                val cuEqAtual = cobreEquivalente(
+                    atual("Cobre"), atual("Estanho"), atual("Manganês"), atual("Cromo")
+                )
+                resultadoCuEqAlvo.text = when {
+                    peso == null || peso <= 0 ->
+                        "⚠️ Preencha o peso da carga (kg) lá em cima."
+                    alvo == null ->
+                        "⚠️ Preencha o CuEq desejado (ex.: 0,99)."
+                    alvo <= cuEqAtual ->
+                        "O CuEq atual (${"%.3f".format(cuEqAtual)}%) já está igual ou acima do alvo (${"%.3f".format(alvo)}%). Pra baixar, só diluindo com aço."
+                    else -> {
+                        // m = peso × (alvo − atual) ÷ (coeficiente × pureza − alvo)
+                        fun kg(coef: Double, purezaPct: Double): Double =
+                            peso * (alvo - cuEqAtual) / (coef * purezaPct - alvo)
+                        val opcoes = listOf(
+                            Triple("Cobre (Cu)", 1.0, pureza("Cobre", 100.0)),
+                            Triple("Estanho (Sn)", 10.0, pureza("Estanho", 100.0)),
+                            Triple("Manganês (Mn)", 0.5, pureza("Manganês", 75.0)),
+                            Triple("Cromo (Cr)", 0.2, pureza("Cromo", 65.0))
+                        )
+                        val linhas = opcoes.map { (nome, coef, pur) ->
+                            "• Só com $nome (pureza/rend. ${"%.0f".format(pur)}%): " +
+                                "${"%.2f".format(kg(coef, pur))} kg de aditivo"
+                        }
+                        "Pra sair de CuEq ${"%.3f".format(cuEqAtual)}% e chegar a ${"%.3f".format(alvo)}% " +
+                            "numa carga de ${"%.0f".format(peso)} kg, escolha UM caminho:\n" +
+                            linhas.joinToString("\n") +
+                            "\n\n(A pureza/rendimento vem do campo Pureza/rend. % de cada elemento; " +
+                            "se estiver vazio, uso Cu/Sn 100%, Mn 75% e Cr 65%.)"
+                    }
+                }
+            }
+        }
+        raiz.addView(titulo("", 6f))
+        raiz.addView(botaoCuEqAlvo)
+        raiz.addView(resultadoCuEqAlvo)
         val botao = Button(this).apply {
             text = "CALCULAR"
             setOnClickListener {
@@ -181,7 +247,7 @@ class MainActivity : Activity() {
         raiz.addView(resultado)
         raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
 
-        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.5", 14f, destaque).apply { gravity = Gravity.CENTER })
+        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.6", 14f, destaque).apply { gravity = Gravity.CENTER })
         setContentView(ScrollView(this).apply { addView(raiz); setBackgroundColor(fundo) })
     }
 
