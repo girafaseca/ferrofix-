@@ -57,7 +57,7 @@ class MainActivity : Activity() {
 
         raiz.addView(titulo("🔥 FerroFix", 28f, destaque))
         raiz.addView(titulo("Calculadora de correção de liga", 16f))
-        raiz.addView(titulo("Feito por Edinei • Versão 1.6", 14f, destaque))
+        raiz.addView(titulo("Feito por Edinei • Versão 1.7", 14f, destaque))
         raiz.addView(titulo("\nPeso da carga (kg)", 16f))
         val campoPeso = campo("Ex.: 1000").apply {
             // Campo sozinho na vertical: largura total (o peso 1f só vale nas linhas horizontais)
@@ -73,6 +73,14 @@ class MainActivity : Activity() {
             setPadding(24, 24, 24, 24)
         }
         raiz.addView(campoPeso)
+
+        // Campo fixo do cobre equivalente, bem visível no topo.
+        raiz.addView(titulo("\n🧲 Cobre equivalente (elementos perlitizantes)", 17f, destaque))
+        val campoCuEq = titulo("", 18f).apply {
+            setBackgroundColor(Color.parseColor("#23262D"))
+            setPadding(24, 24, 24, 24)
+        }
+        raiz.addView(campoCuEq)
 
         raiz.addView(titulo("\nModo de correção", 16f))
         val grupoModo = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
@@ -93,13 +101,6 @@ class MainActivity : Activity() {
 
         val resultado = titulo("", 16f).apply { setPadding(0, 32, 0, 0) }
 
-        // Campo fixo do cobre equivalente: atualiza sozinho ao digitar.
-        raiz.addView(titulo("\n🧲 Cobre equivalente (elementos perlitizantes)", 17f, destaque))
-        val campoCuEq = titulo("", 18f).apply {
-            setBackgroundColor(Color.parseColor("#23262D"))
-            setPadding(24, 24, 24, 24)
-        }
-        raiz.addView(campoCuEq)
         fun atualizarCuEq() {
             val elementos = nomesElementos.indices.map { i ->
                 Elemento(
@@ -247,7 +248,7 @@ class MainActivity : Activity() {
         raiz.addView(resultado)
         raiz.addView(titulo("\nPreencha só os elementos que quer corrigir. Pureza só é usada no modo Aumentar.", 13f, Color.GRAY).apply { gravity = Gravity.CENTER })
 
-        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.6", 14f, destaque).apply { gravity = Gravity.CENTER })
+        raiz.addView(titulo("\n✍️ Feito por Edinei — FerroFix v1.7", 14f, destaque).apply { gravity = Gravity.CENTER })
         setContentView(ScrollView(this).apply { addView(raiz); setBackgroundColor(fundo) })
     }
 
